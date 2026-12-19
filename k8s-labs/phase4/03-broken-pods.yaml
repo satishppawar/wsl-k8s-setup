@@ -1,0 +1,36 @@
+# 1. ImagePullBackOff (non-existent image tag)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-image-pod
+  namespace: lab-phase4
+spec:
+  containers:
+    - name: web
+      image: nginx:does-not-exist-999
+---
+# 2. CrashLoopBackOff (container exits immediately with error code 1)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-crash-pod
+  namespace: lab-phase4
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["/bin/sh", "-c", "echo 'Fatal config error!' && exit 1"]
+---
+# 3. Pending (requests 64 CPU cores, exceeding node capacity)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-pending-pod
+  namespace: lab-phase4
+spec:
+  containers:
+    - name: heavy
+      image: nginx:alpine
+      resources:
+        requests:
+          cpu: "64"
