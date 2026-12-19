@@ -1,0 +1,43 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: php-apache-hpa
+  namespace: lab-phase3
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: php-apache
+  minReplicas: 1
+  maxReplicas: 5
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0       # Scale up immediately without waiting
+      policies:
+        - type: Pods
+          value: 2                         # Add at most 2 Pods...
+          periodSeconds: 15                # ...every 15 seconds
+        - type: Percent
+          value: 100                       # Or double current Pods (100%)
+          periodSeconds: 15
+      selectPolicy: Max                    # Use whichever policy allows faster scale-up
+    scaleDown:
+      stabilizationWindowSeconds: 30      # Wait 30s (instead of default 300s) before scaling down
+      policies:
+        - type: Pods
+          value: 1                         # Remove at most 1 Pod...
+          periodSeconds: 15                # ...every 15 seconds
+      selectPolicy: Min                    # Use the most cautious policy
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 75           # Scale if memory exceeds 75% of requests.memory
